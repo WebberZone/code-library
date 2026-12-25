@@ -10,12 +10,29 @@ import { REPOSITORY, PLUGINS } from '../lib/site.ts';
 import { canonicalUrl, withBase } from '../lib/urls.ts';
 interface Props { title: string; description: string; }
 const { title, description } = Astro.props;
+const socialImage = canonicalUrl('/social-preview.png');
+const socialAlt = 'WebberZone Code Library with WordPress snippets for Better Search, Top 10 and Contextual Related Posts.';
 ---
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content={description}>
   <title>{title}</title><link rel="canonical" href={canonicalUrl(Astro.url.pathname)}><link rel="icon" type="image/svg+xml" href={withBase('/mark.svg')}><meta name="theme-color" content="#1a2e3a">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="WebberZone Code Library">
+  <meta property="og:url" content={canonicalUrl(Astro.url.pathname)}>
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={description}>
+  <meta property="og:image" content={socialImage}>
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content={socialAlt}>
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content={title}>
+  <meta name="twitter:description" content={description}>
+  <meta name="twitter:image" content={socialImage}>
+  <meta name="twitter:image:alt" content={socialAlt}>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>

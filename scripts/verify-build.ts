@@ -78,9 +78,19 @@ for (const snippet of snippets) {
 assert(sourceDownloads === 21, `Expected 21 source downloads, found ${sourceDownloads}`);
 assert(zipDownloads === 15, `Expected 15 ZIP downloads, found ${zipDownloads}`);
 
+const preview = readFileSync(path.join(dist, 'social-preview.png'));
+assert(preview.readUInt32BE(16) === 1200 && preview.readUInt32BE(20) === 630, 'Unexpected social image dimensions');
+const previewUrl = new URL(withBase('/social-preview.png'), SITE_URL).href;
 for (const file of walkFiles(dist).filter((name) => name.endsWith('.html'))) {
   const html = readFileSync(file, 'utf8');
   const nodes = elements(html);
+  const meta = (key: string) => attr(nodes.find((node) => node.tagName === 'meta' && (attr(node, 'property') ?? attr(node, 'name')) === key) ?? {}, 'content');
+  assert(meta('twitter:card') === 'summary_large_image', `Missing large X card in ${file}`);
+  assert(meta('og:image') === previewUrl && meta('twitter:image') === previewUrl, `Incorrect social image in ${file}`);
+  for (const prefix of ['og', 'twitter']) {
+    assert(meta(`${prefix}:title`) === text(nodes.find((node) => node.tagName === 'title') ?? {}), `Incorrect social title in ${file}`);
+    assert(meta(`${prefix}:description`) === meta('description'), `Incorrect social description in ${file}`);
+  }
   assert(nodes.some((node) => node.tagName === 'title' && text(node).trim()), `Missing title in ${file}`);
   assert(nodes.some((node) => node.tagName === 'meta' && attr(node, 'name') === 'description' && attr(node, 'content')), `Missing description in ${file}`);
   assert(nodes.some((node) => node.tagName === 'main' && attr(node, 'id') === 'main'), `Missing main landmark in ${file}`);
